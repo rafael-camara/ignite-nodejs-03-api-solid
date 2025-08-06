@@ -19,8 +19,8 @@ describe('Check-in Use Case', () => {
       title: 'JavaScript Gym',
       description: '',
       phone: '',
-      latitude: new Decimal(0),
-      longitude: new Decimal(0),
+      latitude: new Decimal(-12.12969),
+      longitude: new Decimal(-45.00537),
     })
 
     vi.useFakeTimers()
@@ -34,8 +34,8 @@ describe('Check-in Use Case', () => {
     const { checkIn } = await sut.execute({
       userId: 'user-01',
       gymId: 'gym-01',
-      userLatitude: -23.55052,
-      userLongitude: -46.633308,
+      userLatitude: -12.12969,
+      userLongitude: -45.00537,
     })
 
     expect(checkIn.id).toEqual(expect.any(String))
@@ -47,16 +47,16 @@ describe('Check-in Use Case', () => {
     await sut.execute({
       userId: 'user-01',
       gymId: 'gym-01',
-      userLatitude: -23.55052,
-      userLongitude: -46.633308,
+      userLatitude: -12.12969,
+      userLongitude: -45.00537,
     })
 
     await expect(() =>
       sut.execute({
         userId: 'user-01',
         gymId: 'gym-01',
-        userLatitude: -23.55052,
-        userLongitude: -46.633308,
+        userLatitude: -12.12969,
+        userLongitude: -45.00537,
       }),
     ).rejects.toBeInstanceOf(Error)
   })
@@ -67,8 +67,8 @@ describe('Check-in Use Case', () => {
     await sut.execute({
       userId: 'user-01',
       gymId: 'gym-01',
-      userLatitude: -23.55052,
-      userLongitude: -46.633308,
+      userLatitude: -12.12969,
+      userLongitude: -45.00537,
     })
 
     vi.setSystemTime(new Date(2022, 0, 21, 8, 0, 0))
@@ -76,10 +76,30 @@ describe('Check-in Use Case', () => {
     const { checkIn } = await sut.execute({
       userId: 'user-01',
       gymId: 'gym-01',
-      userLatitude: -23.55052,
-      userLongitude: -46.633308,
+      userLatitude: -12.12969,
+      userLongitude: -45.00537,
     })
 
     expect(checkIn.id).toEqual(expect.any(String))
+  })
+
+  it('should not be able to check in on distant gym', async () => {
+    gymsRepository.items.push({
+      id: 'gym-02',
+      title: 'JavaScript Gym',
+      description: '',
+      phone: '',
+      latitude: new Decimal(-12.13067),
+      longitude: new Decimal(-45.00164),
+    })
+
+    await expect(() =>
+      sut.execute({
+        userId: 'user-01',
+        gymId: 'gym-02',
+        userLatitude: -12.12969,
+        userLongitude: -45.00537,
+      }),
+    ).rejects.toBeInstanceOf(Error)
   })
 })
