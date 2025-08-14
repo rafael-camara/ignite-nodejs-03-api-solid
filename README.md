@@ -1,4 +1,4 @@
-# App
+# App Gym
 
 GymPass style app.
 
